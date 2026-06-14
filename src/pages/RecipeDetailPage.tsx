@@ -1,14 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { getRecipeById } from '../api/recipes'
+import useRecipe from '../hooks/useRecipe'
 
 function RecipeDetailPage() {
     const { id } = useParams()  // what type is id here? string or number?
-    const { data: recipe, isLoading, error } = useQuery({
-        queryKey: ['recipes', id],
-        queryFn: () => getRecipeById(Number(id)),
-        enabled: !!id && !isNaN(Number(id))
-    })
+    const { data: recipe, isLoading, error } = useRecipe(id)
 
     if (isLoading) return <p>Loading...</p>
     if (error) return <p>{error.message}</p>

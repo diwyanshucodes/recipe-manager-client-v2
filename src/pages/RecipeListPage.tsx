@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
+import {  useQueryClient, useMutation } from '@tanstack/react-query'
 import type { Recipe } from '../types/index'
-import { getRecipes, deleteRecipe } from '../api/recipes'
+import { deleteRecipe } from '../api/recipes'
+import useRecipes from '../hooks/useRecipes'
 
 // --- RecipeCard component ---
 interface RecipeCardProps {
@@ -25,10 +26,7 @@ function RecipeCard({ recipe, onDelete, loading }: RecipeCardProps) {
 function RecipeListPage() {
     const [deletingId, setDeletingId] = useState<number | null>(null)
     const queryClient = useQueryClient()
-    const { data: recipes, isLoading, error } = useQuery({
-        queryKey: ['recipes'],
-        queryFn: getRecipes
-    })
+    const { data: recipes, isLoading, error } = useRecipes();
     const deleteMutation = useMutation({
         mutationFn: (id: number) => {
             setDeletingId(id)
