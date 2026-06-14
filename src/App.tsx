@@ -1,27 +1,36 @@
-import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom'
+import { Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import RecipeListPage from './pages/RecipeListPage'
 import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipeFormPage from './pages/RecipeFormPage'
-
+import ProtectedRoute from './components/ProtectedRoute'
+import { useAuth } from './context/AuthContext'
 function App() {
+ const { logout } = useAuth()
+const navigate = useNavigate()
+
+function handleLogout() {
+  logout()
+  navigate('/login')
+}
   return (
-    <BrowserRouter>
+    <>
       <nav>
         <Link to="/recipes">Recipes</Link>
         <Link to="/recipes/new">Add Recipe</Link>
         <Link to="/login">Login</Link>
+        <button onClick={handleLogout}>Logout</button>
       </nav>
       <Routes>
         {/* you fill — four routes */}
         <Route path='/' element={<Navigate to='/login' />} />
         <Route path='/login' element={<LoginPage />} />
-        <Route path='/recipes' element={<RecipeListPage />} />
-        <Route path='/recipes/new' element={<RecipeFormPage />} />
-        <Route path='/recipes/:id' element={<RecipeDetailPage />} />
+        <Route path='/recipes' element={ <ProtectedRoute><RecipeListPage /></ProtectedRoute>} />
+        <Route path='/recipes/new' element={<ProtectedRoute><RecipeFormPage /></ProtectedRoute>} />
+        <Route path='/recipes/:id' element={<ProtectedRoute><RecipeDetailPage /></ProtectedRoute>} />
 
       </Routes>
-    </BrowserRouter>
+    </>
   )
 }
 

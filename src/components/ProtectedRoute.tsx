@@ -1,0 +1,12 @@
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+    // you fill — 3 lines
+    // get token from useAuth
+    const { token } = useAuth();
+    if (!token) return <Navigate to='/login' />
+    return <>{children}</>
+}
+
+export default ProtectedRoute

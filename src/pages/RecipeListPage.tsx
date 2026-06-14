@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Recipe } from '../types/index'
-import { getRecipes } from '../api/recipes'
+import { getRecipes, deleteRecipe } from '../api/recipes'
 
 // --- RecipeCard component ---
 interface RecipeCardProps {
@@ -14,43 +14,38 @@ function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
             <h3>{recipe.title}</h3>
             <p>Category : {recipe.category}</p>
             <p>Prep time : {recipe.prep_time}</p>
-            <button onClick={()=>onDelete(recipe.id)}>Delete</button>
+            <button onClick={() => onDelete(recipe.id)}>Delete</button>
         </div>
     )
 }
 
 // --- RecipeListPage ---
 function RecipeListPage() {
-    const [recipes, setRecipes] = useState<Recipe[]>([]);
-    const [error, setError] = useState<string | null>(null)
 
-    useEffect(() => { 
-        async function fetchRecipes() {
-            try {
-                const data = await getRecipes();
-                setRecipes(data);
-            } catch (err) {
-                if (err instanceof Error)
-                    setError(err.message);
-                else
-                setError("error fetching recipes");
-            }
-        }
-        fetchRecipes();
-    }, [])
-
+    const queryClient = useQueryClient()
+    const { data: recipes, isLoading, error } = useQuery({
+        queryKey: ['recipes'],
+        queryFn: getRecipes
+    })
+    async function handleDelete(id: number) {
+        await deleteRecipe(id)
+        // setRecipes(recipes.filter(r => r.id !== id))
+        queryClient.invalidateQueries({ queryKey: ['recipes'] })
+    }
     return (
         <div>
             <h1>My Recipes</h1>
-            {error && <p>{error}</p>}
-      // you fill — map over recipes, render a RecipeCard for each
-      {recipes.length > 0 &&
-      recipes.map((r)=>
-        <RecipeCard key={r.id} recipe={r} onDelete={(id)=>console.log(id)}  />
-      
-
-      )
-      }
+            {error && <p>{error.message}</p>}
+            {isLoading && <p>Loading...</p>}
+            {recipes && recipes.length > 0 &&
+                recipes.map((r) =>
+                    <RecipeCard key={r.id} recipe={r} onDelete={(id) => handleDelete(id)} />
+                )
+                //   onDelete
+                //   RecipeCard calls it with the actual value
+                //   inside RecipeCard: onClick={() => onDelete(recipe.id)}
+                //   recipe.id (e.g. 5) gets passed → parent receives it as id → handleDelete(5)
+            }
         </div>
     )
 }
