@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient, useMutation } from '@tanstack/react-query'
 import type { IngredientInput, CreateRecipeInput } from '../api/recipes'
 import { createRecipe } from '../api/recipes'
 
 function RecipeFormPage() {
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
 
     // simple fields
     const [title, setTitle] = useState('')
@@ -23,25 +25,29 @@ function RecipeFormPage() {
     ])
 
     const [error, setError] = useState<string | null>(null)
-
-    const handleSubmit = async (e: React.SyntheticEvent) => {
+    const createMutation = useMutation({
+        mutationFn: (input: CreateRecipeInput) => createRecipe(input),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['recipes'] })
+            navigate('/recipes')
+        },
+        onError: (err) => {
+            if (err instanceof Error) setError(err.message)
+            else setError('Failed to create recipe')
+        }
+    })
+    const handleSubmit = (e: React.SyntheticEvent) => {
         e.preventDefault()
         setError(null)
-        try {
-            const input: CreateRecipeInput = {
-                title,
-                category,
-                description,
-                prep_time,
-                ingredients
-            }
-            await createRecipe(input)
-            navigate('/recipes')
-        } catch (err) {
-            // you fill
-            if (err instanceof Error) setError(err.message);
-            else setError("failed inserting recipe")
+        const input: CreateRecipeInput = {
+            title,
+            category,
+            description,
+            prep_time,
+            ingredients
         }
+        createMutation.mutate(input)
+
     }
 
     return (
@@ -81,8 +87,6 @@ function RecipeFormPage() {
                             }}
                             placeholder='Unit' />
 
-                        {/* you fill — three inputs for name, amount, unit */}
-                        {/* hint: changing one ingredient means updating that index in the array */}
                     </div>
                 ))}
 
@@ -90,7 +94,7 @@ function RecipeFormPage() {
                     Add Ingredient
                 </button>
 
-                <button type="submit">Create Recipe</button>
+                <button disabled={createMutation.isPending} type="submit">Create Recipe</button>
                 {error && <p>{error}</p>}
             </form>
         </div >
