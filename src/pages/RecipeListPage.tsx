@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import type { Recipe } from '../types/index'
 import { getRecipes, deleteRecipe } from '../api/recipes'
 
@@ -6,32 +7,38 @@ import { getRecipes, deleteRecipe } from '../api/recipes'
 interface RecipeCardProps {
     recipe: Recipe
     onDelete: (id: number) => void
+    loading: boolean
 }
 
-function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
+function RecipeCard({ recipe, onDelete, loading }: RecipeCardProps) {
     return (
         <div>
             <h3>{recipe.title}</h3>
             <p>Category : {recipe.category}</p>
             <p>Prep time : {recipe.prep_time}</p>
-            <button onClick={() => onDelete(recipe.id)}>Delete</button>
+            <button disabled={loading} onClick={() => onDelete(recipe.id)}>Delete</button>
         </div>
     )
 }
 
 // --- RecipeListPage ---
 function RecipeListPage() {
-
+    const [deletingId, setDeletingId] = useState<number | null>(null)
     const queryClient = useQueryClient()
     const { data: recipes, isLoading, error } = useQuery({
         queryKey: ['recipes'],
         queryFn: getRecipes
     })
-    async function handleDelete(id: number) {
-        await deleteRecipe(id)
-        // setRecipes(recipes.filter(r => r.id !== id))
-        queryClient.invalidateQueries({ queryKey: ['recipes'] })
-    }
+    const deleteMutation = useMutation({
+        mutationFn: (id: number) => {
+            setDeletingId(id)
+            return deleteRecipe(id)
+        },
+        onSuccess: () => {
+            setDeletingId(null)
+            queryClient.invalidateQueries({ queryKey: ['recipes'] })
+        }
+    })
     return (
         <div>
             <h1>My Recipes</h1>
@@ -39,7 +46,8 @@ function RecipeListPage() {
             {isLoading && <p>Loading...</p>}
             {recipes && recipes.length > 0 &&
                 recipes.map((r) =>
-                    <RecipeCard key={r.id} recipe={r} onDelete={(id) => handleDelete(id)} />
+                    <RecipeCard key={r.id} recipe={r}
+                        loading={deletingId === r.id} onDelete={(id) => deleteMutation.mutate(id)} />
                 )
                 //   onDelete
                 //   RecipeCard calls it with the actual value
