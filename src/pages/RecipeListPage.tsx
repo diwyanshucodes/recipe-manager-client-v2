@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import {  useQueryClient, useMutation } from '@tanstack/react-query'
+import { useState, useMemo } from 'react'
+import { useQueryClient, useMutation } from '@tanstack/react-query'
 import type { Recipe } from '../types/index'
 import { deleteRecipe } from '../api/recipes'
 import useRecipes from '../hooks/useRecipes'
@@ -25,8 +25,19 @@ function RecipeCard({ recipe, onDelete, loading }: RecipeCardProps) {
 // --- RecipeListPage ---
 function RecipeListPage() {
     const [deletingId, setDeletingId] = useState<number | null>(null)
-    const queryClient = useQueryClient()
     const { data: recipes, isLoading, error } = useRecipes();
+    const queryClient = useQueryClient()
+    const [search, setSearch] = useState('')
+
+
+
+    const filteredRecipes = useMemo(() => {
+        return recipes?.filter(r =>
+            r.title.toLowerCase().includes(search.toLowerCase())
+        )
+    }, [recipes, search])
+
+
     const deleteMutation = useMutation({
         mutationFn: (id: number) => {
             setDeletingId(id)
@@ -42,8 +53,10 @@ function RecipeListPage() {
             <h1>My Recipes</h1>
             {error && <p>{error.message}</p>}
             {isLoading && <p>Loading...</p>}
-            {recipes && recipes.length > 0 &&
-                recipes.map((r) =>
+            {recipes && <input value={search} type='text' placeholder='Search Recipe' onChange={(e) => setSearch(e.target.value)}></input>}
+            {filteredRecipes?.length === 0 && <p>No recipes found</p>}
+            {filteredRecipes && filteredRecipes.length > 0 &&
+                filteredRecipes.map((r) =>
                     <RecipeCard key={r.id} recipe={r}
                         loading={deletingId === r.id} onDelete={(id) => deleteMutation.mutate(id)} />
                 )
