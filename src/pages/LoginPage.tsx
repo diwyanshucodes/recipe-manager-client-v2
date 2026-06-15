@@ -34,14 +34,16 @@ function LoginPage() {
                 ref={emailRef}
                 type="email"
                 value={email}
+                placeholder='Email'
                 onChange={(e) => setEmail(e.target.value)}
             />
             <input
                 type="password"
                 value={password}
+                placeholder='Password'
                 onChange={(e) => setPassword(e.target.value)}
             />
-            <button type="submit">Login</button>
+            <button  type="submit">Login</button>
             {error && <p>{error}</p>}
         </form>
     )
