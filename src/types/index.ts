@@ -12,6 +12,7 @@ export interface Recipe{
     prep_time?: number;
     user_id: number;
     created_at: string;
+    image_url?: string | null;
 }
 
 export interface Ingredient {

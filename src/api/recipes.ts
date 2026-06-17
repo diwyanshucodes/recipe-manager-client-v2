@@ -8,6 +8,22 @@ function getAuthHeaders() {
     Authorization: `Bearer ${token}`,
   };
 }
+function getAuthHeadersForFormData() {
+  const token = localStorage.getItem("token") as string;
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+}
+function buildRecipeFormData(input: CreateRecipeInput, imageFile?: File) {
+  const formData = new FormData();
+  formData.append('title', input.title);
+  formData.append('category', input.category);
+  if (input.description) formData.append('description', input.description);
+  if (input.prep_time !== undefined) formData.append('prep_time', String(input.prep_time));
+  formData.append('ingredients', JSON.stringify(input.ingredients));
+  if (imageFile) formData.append('image', imageFile);
+  return formData;
+}
 export async function getRecipes(): Promise<Recipe[]> {
   try {
     const res = await fetch(`${BASE_URL}/api/recipes`, {
@@ -60,13 +76,12 @@ export interface CreateRecipeInput {
   ingredients: IngredientInput[];
 }
 
-export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
-  // you fill — POST /recipes, needs auth header, body: JSON.stringify(input)
+export async function createRecipe(input: CreateRecipeInput, imageFile?: File): Promise<Recipe> {
   try {
     const res = await fetch(`${BASE_URL}/api/recipes`, {
       method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(input),
+      headers: getAuthHeadersForFormData(),
+      body: buildRecipeFormData(input,imageFile),
     });
     if (!res.ok) {
       throw new Error("Something went wrong. Please try again");
@@ -82,12 +97,13 @@ export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
 export async function updateRecipe(
   id: number,
   input: CreateRecipeInput,
+  imageFile?: File
 ): Promise<Recipe> {
   try {
     const res = await fetch(`${BASE_URL}/api/recipes/${id}`, {
       method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(input),
+      headers: getAuthHeadersForFormData(),
+      body: buildRecipeFormData(input,imageFile),
     });
     if (!res.ok) {
       throw new Error("Something went wrong. Please try again");

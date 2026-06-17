@@ -15,7 +15,7 @@ function RecipeFormPage() {
     const [category, setCategory] = useState('')
     const [description, setDescription] = useState('')
     const [prep_time, setPrep_time] = useState<number | undefined>()
-
+    const [imageFile, setImageFile] = useState<File | undefined>()
     // ingredients is a list — what's the initial value?
     const [ingredients, setIngredients] = useState<IngredientInput[]>([
         // you fill — start with one empty ingredient row
@@ -36,17 +36,17 @@ function RecipeFormPage() {
             setCategory(recipe?.category);
             setDescription(recipe?.description ?? '');
             setPrep_time(recipe?.prep_time);
-       setIngredients(recipe.ingredients.map(i => ({ name: i.name, amount: i.amount, unit: i.unit })))
+            setIngredients(recipe.ingredients.map(i => ({ name: i.name, amount: i.amount, unit: i.unit })))
 
         }
 
     }, [recipe])
 
 
-    const recipeMutation  = useMutation({
+    const recipeMutation = useMutation({
         // mutationFn: (input: CreateRecipeInput) => createRecipe(input),
         mutationFn: (input: CreateRecipeInput) =>
-            editMode && id ? updateRecipe(Number(id), input) : createRecipe(input),
+            editMode && id ? updateRecipe(Number(id), input, imageFile) : createRecipe(input, imageFile),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['recipes'] })
             navigate('/recipes')
@@ -83,6 +83,14 @@ function RecipeFormPage() {
                     onChange={(e) => setPrep_time(e.target.value ? parseInt(e.target.value) : undefined)}
                     placeholder="Prep time"
                 />
+                <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setImageFile(e.target.files?.[0])}
+                />
+                {editMode && recipe?.image_url && !imageFile && (
+                    <img src={recipe.image_url} alt="Current recipe" width={150} />
+                )}
                 {/* ingredients list */}
                 {ingredients.map((ing, index) => (
                     <div key={index}>
