@@ -1,13 +1,15 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient, useMutation } from '@tanstack/react-query'
 import type { IngredientInput, CreateRecipeInput } from '../api/recipes'
-import { createRecipe } from '../api/recipes'
+import { createRecipe, updateRecipe } from '../api/recipes'
+import useRecipe from '../hooks/useRecipe'
 
 function RecipeFormPage() {
     const navigate = useNavigate()
     const queryClient = useQueryClient()
-
+    const { id } = useParams()
+    const editMode = !!id
     // simple fields
     const [title, setTitle] = useState('')
     const [category, setCategory] = useState('')
@@ -25,17 +27,36 @@ function RecipeFormPage() {
     ])
 
     const [error, setError] = useState<string | null>(null)
-    const createMutation = useMutation({
-        mutationFn: (input: CreateRecipeInput) => createRecipe(input),
+
+    const { data: recipe } = useRecipe(id)
+
+    useEffect(() => {
+        if (recipe) {
+            setTitle(recipe.title);
+            setCategory(recipe?.category);
+            setDescription(recipe?.description ?? '');
+            setPrep_time(recipe?.prep_time);
+       setIngredients(recipe.ingredients.map(i => ({ name: i.name, amount: i.amount, unit: i.unit })))
+
+        }
+
+    }, [recipe])
+
+
+    const recipeMutation  = useMutation({
+        // mutationFn: (input: CreateRecipeInput) => createRecipe(input),
+        mutationFn: (input: CreateRecipeInput) =>
+            editMode && id ? updateRecipe(Number(id), input) : createRecipe(input),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['recipes'] })
             navigate('/recipes')
         },
         onError: (err) => {
             if (err instanceof Error) setError(err.message)
-            else setError('Failed to create recipe')
+            else setError(editMode ? 'Failed to update recipe' : 'Failed to create recipe')
         }
-    })
+    }
+    )
     const handleSubmit = (e: React.SyntheticEvent) => {
         e.preventDefault()
         setError(null)
@@ -46,7 +67,7 @@ function RecipeFormPage() {
             prep_time,
             ingredients
         }
-        createMutation.mutate(input)
+        recipeMutation.mutate(input)
 
     }
 
@@ -94,7 +115,7 @@ function RecipeFormPage() {
                     Add Ingredient
                 </button>
 
-                <button disabled={createMutation.isPending} type="submit">Create Recipe</button>
+                <button disabled={recipeMutation.isPending} type="submit">{editMode ? 'Update Recipe' : 'Create Recipe'}</button>
                 {error && <p>{error}</p>}
             </form>
         </div >

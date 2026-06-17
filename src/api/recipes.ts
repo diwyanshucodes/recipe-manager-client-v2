@@ -79,6 +79,27 @@ export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
   }
 }
 
+export async function updateRecipe(
+  id: number,
+  input: CreateRecipeInput,
+): Promise<Recipe> {
+  try {
+    const res = await fetch(`${BASE_URL}/api/recipes/${id}`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) {
+      throw new Error("Something went wrong. Please try again");
+    }
+    const data = (await res.json()) as { recipe: Recipe };
+    return data.recipe;
+  } catch (error) {
+    if (error instanceof Error) throw error;
+    throw new Error("Unknown error");
+  }
+}
+
 export async function deleteRecipe(id: number): Promise<void> {
   // you fill — DELETE /recipes/:id, needs auth header, no body
   // return type is void — nothing comes back

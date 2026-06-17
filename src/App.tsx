@@ -23,12 +23,12 @@ function handleLogout() {
         <button onClick={handleLogout}>Logout</button>
       </nav>
       <Routes>
-        {/* you fill — four routes */}
         <Route path='/' element={<Navigate to='/login' />} />
         <Route path='/login' element={<LoginPage />} />
         <Route path='/register' element={<RegisterPage />} />
         <Route path='/recipes' element={ <ProtectedRoute><RecipeListPage /></ProtectedRoute>} />
         <Route path='/recipes/new' element={<ProtectedRoute><RecipeFormPage /></ProtectedRoute>} />
+        <Route path='/recipes/:id/edit' element={<ProtectedRoute><RecipeFormPage /></ProtectedRoute>} />
         <Route path='/recipes/:id' element={<ProtectedRoute><RecipeDetailPage /></ProtectedRoute>} />
 
       </Routes>
