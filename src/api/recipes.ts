@@ -24,9 +24,14 @@ function buildRecipeFormData(input: CreateRecipeInput, imageFile?: File) {
   if (imageFile) formData.append('image', imageFile);
   return formData;
 }
-export async function getRecipes(): Promise<Recipe[]> {
+export async function getRecipes(search?: string, category?: string): Promise<Recipe[]> {
   try {
-    const res = await fetch(`${BASE_URL}/api/recipes`, {
+    const params = new URLSearchParams();
+    if (search) params.append('search', search);
+    if (category) params.append('category', category);
+    const query = params.toString() ? `?${params.toString()}` : '';
+
+    const res = await fetch(`${BASE_URL}/api/recipes${query}`, {
       headers: getAuthHeaders(),
     });
 
