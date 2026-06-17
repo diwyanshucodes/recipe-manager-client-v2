@@ -13,6 +13,9 @@ function RecipeDetailPage() {
         <div>
             <Link to="/recipes">← Back to Recipes</Link>
             <h1>{recipe.title}</h1>
+            {recipe.image_url && (
+                <img src={recipe.image_url} alt={recipe.title} width={120} />
+            )}
             <p>Category: {recipe.category}</p>
             {recipe.prep_time !== undefined && <p>Prep time: {recipe.prep_time} min</p>}
             <p>{recipe.description}</p>

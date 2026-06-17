@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { useQueryClient, useMutation } from '@tanstack/react-query'
 import type { Recipe } from '../types/index'
 import { deleteRecipe } from '../api/recipes'
@@ -14,7 +15,10 @@ interface RecipeCardProps {
 function RecipeCard({ recipe, onDelete, loading }: RecipeCardProps) {
     return (
         <div>
-            <h3>{recipe.title}</h3>
+           <h3><Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link></h3>
+            {recipe.image_url && (
+                <img src={recipe.image_url} alt={recipe.title} width={120} />
+            )}
             <p>Category : {recipe.category}</p>
             <p>Prep time : {recipe.prep_time}</p>
             <button disabled={loading} onClick={() => onDelete(recipe.id)}>Delete</button>
