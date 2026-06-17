@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { login as loginApi } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
 
@@ -43,8 +43,10 @@ function LoginPage() {
                 placeholder='Password'
                 onChange={(e) => setPassword(e.target.value)}
             />
-            <button  type="submit">Login</button>
+
+            <button type="submit">Login</button>
             {error && <p>{error}</p>}
+            <p>Don't have an account? <Link to="/register">Register</Link></p>
         </form>
     )
 }

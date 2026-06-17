@@ -18,8 +18,8 @@ export async function getRecipes(): Promise<Recipe[]> {
       throw new Error("Failed to fetch recipes");
     }
 
-    const data = (await res.json()) as Recipe[];
-    return data;
+    const data = (await res.json()) as { recipes: Recipe[] };
+    return data.recipes;
   } catch (error) {
     if (error instanceof Error) throw error;
     throw new Error("Unknown error");
@@ -38,8 +38,8 @@ export async function getRecipeById(
       throw new Error("Failed to fetch recipe");
     }
 
-    const data = (await res.json()) as RecipeWithIngredients;
-    return data;
+    const data = (await res.json()) as { recipe: RecipeWithIngredients };
+    return data.recipe;
   } catch (error) {
     if (error instanceof Error) throw error;
     throw new Error("Unknown error");
@@ -71,8 +71,8 @@ export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
     if (!res.ok) {
       throw new Error("Something went wrong. Please try again");
     }
-    const data = (await res.json()) as Recipe;
-    return data;
+    const data = (await res.json()) as { recipe: Recipe };
+    return data.recipe;
   } catch (error) {
     if (error instanceof Error) throw error;
     throw new Error("Unknown error");
